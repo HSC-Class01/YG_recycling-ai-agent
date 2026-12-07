@@ -12,15 +12,13 @@ const catalog = [
   { names:["비닐","과자 봉지"], title:"비닐류", category:"비닐류", steps:["내용물을 비우고 이물질을 제거해 주세요.","깨끗한 비닐류를 모아 투명 봉투 등에 담아 배출해 주세요."], tip:"음식물·기름 등으로 심하게 오염되어 세척되지 않는 비닐은 일반쓰레기로 배출해 주세요." }
 ];
 
-const itemForm = document.querySelector("#item-search");
-const itemInput = document.querySelector("#item-query");
-const itemResults = document.querySelector("#item-results");
-const localForm = document.querySelector("#local-search");
-const localResults = document.querySelector("#local-results");
+const itemForm = document.querySelector('#item-search');
+const itemInput = document.querySelector('#item-query');
+const itemResults = document.querySelector('#item-results');
 
 function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   }[char]));
 }
 
@@ -40,115 +38,19 @@ function renderItem(query) {
   }
   itemResults.innerHTML = '<article class="result-card"><div class="result-top"><span class="result-category">' +
     escapeHtml(found.category) + '</span></div><h3>' + escapeHtml(found.title) +
-    ' 배출 방법</h3><ul>' + found.steps.map(step => '<li>' + escapeHtml(step) + '</li>').join("") +
+    ' 배출 방법</h3><ul>' + found.steps.map(step => '<li>' + escapeHtml(step) + '</li>').join('') +
     '</ul><p><strong>참고:</strong> ' + escapeHtml(found.tip) + '</p></article>';
 }
 
-itemForm.addEventListener("submit", event => {
+itemForm.addEventListener('submit', event => {
   event.preventDefault();
   renderItem(itemInput.value);
 });
 
-document.querySelectorAll("[data-query]").forEach(button => {
-  button.addEventListener("click", () => {
+document.querySelectorAll('[data-query]').forEach(button => {
+  button.addEventListener('click', () => {
     itemInput.value = button.dataset.query;
     renderItem(button.dataset.query);
-    document.querySelector("#search-title").scrollIntoView({ behavior:"smooth", block:"center" });
+    document.querySelector('#search-title').scrollIntoView({ behavior:'smooth', block:'center' });
   });
-});
-
-function getRows(payload) {
-  const items = payload?.data?.response?.body?.items?.item;
-  if (Array.isArray(items)) return items;
-  if (items && typeof items === "object") return [items];
-  return [];
-}
-
-function value(row, key) {
-  const result = row?.[key];
-  return result === undefined || result === null || String(result).trim() === "" ? "" : String(result).trim();
-}
-
-function makeDetails(title, fields) {
-  const available = fields.filter(field => field[1]);
-  if (!available.length) return "";
-  return '<section class="local-record"><h4>' + escapeHtml(title) + '</h4><dl>' +
-    available.map(([label, text]) => '<dt>' + escapeHtml(label) + '</dt><dd>' +
-      escapeHtml(text) + '</dd>').join("") + '</dl></section>';
-}
-
-function renderLocalRows(rows, province, district) {
-  if (!rows.length) {
-    localResults.innerHTML = '<div class="empty-state"><strong>해당 지역의 배출 정보를 찾지 못했습니다.</strong><p>' +
-      escapeHtml(province + " " + district) +
-      ' 데이터가 등록되어 있는지 확인해 주세요. 읍·면·동이 아닌 시·군·구 이름으로 검색해 보세요.</p></div>';
-    return;
-  }
-
-  localResults.innerHTML = '<p class="result-count">검색 결과 ' + rows.length +
-    '건 · 공공데이터 원본 기준</p>' + rows.slice(0, 20).map(row => {
-      const area = [value(row, "SGG_NM"), value(row, "MNG_ZONE_NM"), value(row, "MNG_ZONE_TRGT_RGN_NM")]
-        .filter(Boolean).join(" · ") || "지역 배출 안내";
-      const general = makeDetails("일반쓰레기", [
-        ["배출 방법", value(row, "LF_WST_EMSN_MTHD")],
-        ["배출 요일", value(row, "LF_WST_EMSN_DOW")],
-        ["배출 시간", [value(row, "LF_WST_EMSN_BGNG_TM"), value(row, "LF_WST_EMSN_END_TM")].filter(Boolean).join(" ~ ")]
-      ]);
-      const food = makeDetails("음식물쓰레기", [
-        ["배출 방법", value(row, "FOD_WST_EMSN_MTHD")],
-        ["배출 요일", value(row, "FOD_WST_EMSN_DOW")],
-        ["배출 시간", [value(row, "FOD_WST_EMSN_BGNG_TM"), value(row, "FOD_WST_EMSN_END_TM")].filter(Boolean).join(" ~ ")]
-      ]);
-      const recycling = makeDetails("재활용품", [
-        ["배출 방법", value(row, "RCYCL_EMSN_MTHD")],
-        ["배출 요일", value(row, "RCYCL_EMSN_DOW")],
-        ["배출 시간", [value(row, "RCYCL_EMSN_BGNG_TM"), value(row, "RCYCL_EMSN_END_TM")].filter(Boolean).join(" ~ ")]
-      ]);
-      const bulky = makeDetails("대형폐기물", [
-        ["배출 방법", value(row, "TMPRY_BULK_WASTE_EMSN_MTHD")],
-        ["배출 장소", value(row, "TMPRY_BULK_WASTE_EMSN_PLC")],
-        ["배출 시간", [value(row, "TMPRY_BULK_WASTE_EMSN_BGNG_TM"), value(row, "TMPRY_BULK_WASTE_EMSN_END_TM")].filter(Boolean).join(" ~ ")]
-      ]);
-      const common = makeDetails("공통 안내", [
-        ["수거 방식", value(row, "EMSN_PLC_TYPE")],
-        ["배출 장소", value(row, "EMSN_PLC")],
-        ["미수거일", value(row, "UNCLLT_DAY")],
-        ["담당 부서", value(row, "MNG_DEPT_NM")],
-        ["문의 전화", value(row, "MNG_DEPT_TELNO")]
-      ]);
-      return '<article class="local-area-card"><h3>' + escapeHtml(area) + '</h3>' +
-        general + food + recycling + bulky + common + '</article>';
-    }).join("");
-}
-
-localForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  const district = document.querySelector("#district").value.trim();
-  const province = document.querySelector("#province").value;
-  if (!district || !province) return;
-
-  localResults.innerHTML = '<div class="empty-state"><strong>저장된 공공데이터를 검색하고 있어요.</strong><p>잠시만 기다려 주세요.</p></div>';
-  try {
-    const response = await fetch("./data/waste.json", { cache:"no-store" });
-    if (!response.ok) throw new Error("공공데이터 파일을 불러오지 못했습니다.");
-    const payload = await response.json();
-    const rows = getRows(payload);
-    const normalize = text => String(text ?? "").replace(/\s/g, "").toLowerCase();
-    const provinceQuery = normalize(province);
-    const districtQuery = normalize(district);
-    const filtered = rows.filter(row => {
-      const rowProvince = normalize(value(row, "CTPV_NM"));
-      const cityFields = [
-        value(row, "SGG_NM"),
-        value(row, "MNG_ZONE_NM"),
-        value(row, "MNG_ZONE_TRGT_RGN_NM")
-      ].map(normalize);
-      return rowProvince === provinceQuery &&
-        cityFields.some(area => area.includes(districtQuery));
-    });
-    renderLocalRows(filtered, province, district);
-  } catch (error) {
-    localResults.innerHTML = '<div class="empty-state"><strong>지역별 공공데이터를 불러오지 못했습니다.</strong><p>' +
-      escapeHtml(error.message) + ' 잠시 후 다시 시도해 주세요.</p></div>';
-  }
 });
