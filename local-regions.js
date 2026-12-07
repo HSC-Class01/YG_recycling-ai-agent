@@ -28,13 +28,13 @@
     도봉구: 'https://www.dobong.go.kr/subsite/waste/Contents.asp?code=10007363'
   }));
   function addOfficialGuide(p, d) {
-    const url = p === '서울특별시' && seoulGuides.get(d);
-    if (!url) return;
+    const localUrl = p === '서울특별시' && seoulGuides.get(d);
     const line = document.createElement('p');
     const link = document.createElement('a');
-    link.href = url;
-    link.textContent = `${d} 공식 쓰레기 배출 안내`;
+    link.href = localUrl || 'https://wasteguide.or.kr/';
+    link.textContent = localUrl ? `${d} 공식 쓰레기 배출 안내` : '정부 생활폐기물 분리배출 누리집에서 확인';
     line.append(link);
+    if (!localUrl) line.append(` · 전국 공통 링크입니다. 누리집에서 ${p} ${d}의 배출 방법을 확인해 주세요.`);
     results.prepend(line);
   }
   const aliases = {강원도:'강원특별자치도', 전라북도:'전북특별자치도', 제주도:'제주특별자치도', 세종시:'세종특별자치시'};
@@ -80,7 +80,7 @@
       });
       if (id !== request) return;
       if (!rows.length) {
-        status(`${p} ${d}: 현재 공공데이터에서 배출 정보를 확인할 수 없습니다. 관할 시청·군청·구청의 생활폐기물 배출 안내를 확인해 주세요.`);
+        status(`${p} ${d}: 현재 공공데이터에서 배출 정보를 확인할 수 없습니다. 위 안내 또는 관할 지자체 홈페이지를 확인해 주세요.`);
         return;
       }
       const pages = Math.ceil(rows.length / 20);
