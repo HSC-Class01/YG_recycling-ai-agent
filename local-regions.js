@@ -5,11 +5,21 @@
   const results = document.querySelector('#local-results');
   const submit = form.querySelector('button');
   let regions, request = 0, cache;
-  const officialGuides = new Map([
-    ['서울특별시 마포구', 'https://www.mapo.go.kr/site/main/content/mapo05060501']
-  ]);
+  const seoulGuides = new Map(Object.entries({
+    마포구: 'https://www.mapo.go.kr/site/main/content/mapo05060501',
+    강남구: 'https://www.gangnam.go.kr/board/waste/6/view.do?mid=ID02_011109',
+    서초구: 'https://www.seocho.go.kr/site/seocho/04/10411010600002018030711.jsp',
+    강서구: 'https://www.gangseo.seoul.kr/env/env010401',
+    동작구: 'https://www.dongjak.go.kr/portal/main/contents.do?menuNo=200589',
+    영등포구: 'https://www.ydp.go.kr/www/contents.do?key=2735',
+    성동구: 'https://www.sd.go.kr/main/contents.do?key=1674',
+    동대문구: 'https://www.ddm.go.kr/www/selectBbsNttView.do?bbsNo=278&integrDeptCode=&key=58&nttNo=106763&pageIndex=71&searchCnd=all&searchCtgry=&searchKrwd=',
+    용산구: 'https://yongsan.go.kr/portal/main/contents.do?menuNo=200680',
+    서대문구: 'https://www.sdm.go.kr/civil/type/household.do',
+    노원구: 'https://www.nowon.kr/www/minwon/minwon4/minwon4_03/minwon4_03_02.jsp'
+  }));
   function addOfficialGuide(p, d) {
-    const url = officialGuides.get(`${p} ${d}`);
+    const url = p === '서울특별시' && seoulGuides.get(d);
     if (!url) return;
     const line = document.createElement('p');
     const link = document.createElement('a');
@@ -45,8 +55,8 @@
     const p = province.value, d = district.value;
     if (!p || !d) return;
     const id = ++request;
-    results.textContent = '배출 정보를 찾고 있습니다…';
-    addOfficialGuide(p, d);
+    const status = text => { results.textContent = text; addOfficialGuide(p, d); };
+    status('배출 정보를 찾고 있습니다…');
     try {
       cache ??= read('./data/waste.json').then(payload => {
         if (!payload?.data?.response?.body) throw new Error('잘못된 배출 데이터');
@@ -61,8 +71,7 @@
       });
       if (id !== request) return;
       if (!rows.length) {
-        results.textContent = `${p} ${d}: 현재 공공데이터에서 배출 정보를 확인할 수 없습니다. 관할 시청·군청·구청 홈페이지에서 ‘생활폐기물 배출 안내’를 확인해 주세요.`;
-        addOfficialGuide(p, d);
+        status(`${p} ${d}: 현재 공공데이터에서 배출 정보를 확인할 수 없습니다. 관할 시청·군청·구청의 생활폐기물 배출 안내를 확인해 주세요.`);
         return;
       }
       const pages = Math.ceil(rows.length / 20);
@@ -84,10 +93,7 @@
       };
       show(0);
     } catch {
-      if (id === request) {
-        results.textContent = '배출 정보를 불러오지 못했습니다. 다시 조회해 주세요.';
-        addOfficialGuide(p, d);
-      }
+      if (id === request) status('배출 정보를 불러오지 못했습니다. 다시 조회해 주세요.');
     }
   }, true);
 })();
