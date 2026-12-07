@@ -16,7 +16,16 @@
     동대문구: 'https://www.ddm.go.kr/www/selectBbsNttView.do?bbsNo=278&integrDeptCode=&key=58&nttNo=106763&pageIndex=71&searchCnd=all&searchCtgry=&searchKrwd=',
     용산구: 'https://yongsan.go.kr/portal/main/contents.do?menuNo=200680',
     서대문구: 'https://www.sdm.go.kr/civil/type/household.do',
-    노원구: 'https://www.nowon.kr/www/minwon/minwon4/minwon4_03/minwon4_03_02.jsp'
+    노원구: 'https://www.nowon.kr/www/minwon/minwon4/minwon4_03/minwon4_03_02.jsp',
+    송파구: 'https://www.songpa.go.kr/www/contents.do?key=3153',
+    강동구: 'https://www.gangdong.go.kr/web/newportal/contents/gdp_005_004_010_001',
+    관악구: 'https://www.gwanak.go.kr/site/gwanak/07/10703010100002016051206.jsp',
+    구로구: 'https://www.guro.go.kr/www/contents.do?key=2694',
+    금천구: 'https://www.geumcheon.go.kr/portal/contents.do?key=812',
+    광진구: 'https://www.gwangjin.go.kr/portal/main/contents.do?menuNo=200838',
+    중랑구: 'https://www.jungnang.go.kr/portal/bbs/list/B0000522.do?menuNo=201471',
+    강북구: 'https://child.gangbuk.go.kr/portal/bbs/B0000089/list.do?menuNo=200294',
+    도봉구: 'https://www.dobong.go.kr/subsite/waste/Contents.asp?code=10007363'
   }));
   function addOfficialGuide(p, d) {
     const url = p === '서울특별시' && seoulGuides.get(d);
